@@ -109,10 +109,12 @@
                 <td th:text="${#temporals.format(issue.dueDate, 'dd MMM yyyy')}">15 Jan 2024</td>
                 <td th:text="${issue.returnDate != null ? #temporals.format(issue.returnDate, 'dd MMM yyyy') : 'Not Returned'}">N/A</td>
                 <td>
-                  <span th:class="'badge text-uppercase ' + 
+                  <!-- <span th:class="'badge text-uppercase ' + 
                     (issue.status == T(com.selfwise.model.Issue.IssueStatus).ISSUED ? 'bg-primary' : 
                      (issue.status == T(com.selfwise.model.Issue.IssueStatus).RETURNED ? 'bg-success' : 'bg-danger'))"
-                    th:text="${issue.status}">Status</span>
+                    th:text="${issue.status}">Status</span> -->
+
+                  <span th:class="'badge text-uppercase ' + (${issue.status.name()} == 'ISSUED' ? 'bg-primary' : (${issue.status.name()} == 'RETURNED' ? 'bg-success' : 'bg-danger'))" th:text="${issue.status}">Status</span>
                 </td>
                 <td th:text="${issue.fineAmount > 0 ? '₹' + issue.fineAmount : 'No Fine'}">No Fine</td>
               </tr>

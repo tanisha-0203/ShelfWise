@@ -75,17 +75,17 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-3">
       <form th:action="@{/issues}" method="get" class="d-flex gap-2 align-items-center" role="search" aria-label="Filter Issues">
         <select
-          name="status"
-          class="form-select"
-          aria-label="Filter by Issue Status"
-        >
-          <option th:value="" th:selected="${filterStatus == null or filterStatus.isEmpty()}">All Statuses</option>
-          <option th:value="ISSUED" th:selected="${filterStatus == 'ISSUED'}">Issued</option>
-          <option th:value="RETURNED" th:selected="${filterStatus == 'RETURNED'}">Returned</option>
-          <option th:value="OVERDUE" th:selected="${filterStatus == 'OVERDUE'}">Overdue</option>
-        </select>
+  name="status"
+  class="form-select"
+  aria-label="Filter by Issue Status"
+>
+  <option value="" th:selected="${filterStatus == null or filterStatus.isEmpty()}">All Statuses</option>
+  <option th:value="'ISSUED'" th:selected="${filterStatus == 'ISSUED'}">Issued</option>
+  <option th:value="'RETURNED'" th:selected="${filterStatus == 'RETURNED'}">Returned</option>
+  <option th:value="'OVERDUE'" th:selected="${filterStatus == 'OVERDUE'}">Overdue</option>
+</select>
         <button type="submit" class="btn btn-dark">Filter</button>
-        <a th:if="${filterStatus}" href="/issues" class="btn btn-secondary">Clear</a>
+        <a th:if="${filterStatus != null and !filterStatus.isEmpty()}" href="/issues" class="btn btn-secondary">Clear</a>
       </form>
       <a href="/issues/issue" class="btn btn-success flex-shrink-0">Issue New Book</a>
     </div>

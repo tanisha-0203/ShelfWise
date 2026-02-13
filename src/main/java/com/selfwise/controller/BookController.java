@@ -1,17 +1,25 @@
 package com.selfwise.controller;
 
-import com.selfwise.model.Book;
-import com.selfwise.service.BookService;
-import com.selfwise.service.IssueService;
-import com.selfwise.model.Issue;
-import jakarta.validation.Valid;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.util.List;
+
+import com.selfwise.model.Book;
+import com.selfwise.model.Issue;
+import com.selfwise.service.BookService;
+import com.selfwise.service.IssueService;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/books")
@@ -23,30 +31,39 @@ public class BookController {
     @Autowired
     private IssueService issueService;
 
-    @GetMapping
-    public String listBooks(Model model, @RequestParam(value = "search", required = false) String search) {
-        List<Book> books;
-        if (search != null && !search.trim().isEmpty()) {
-            books = bookService.searchBooks(search.trim());
-        } else {
-            books = bookService.getAllBooks();
-        }
-
-        long availableCount = books.stream().filter(b -> b.getAvailableCopies() > 0).count();
-        long issuedCount = books.size() - availableCount;
-
-        model.addAttribute("books", books);
-        model.addAttribute("search", search);
-        model.addAttribute("availableCount", availableCount);
-        model.addAttribute("issuedCount", issuedCount);
-
-        return "list";
+   @GetMapping
+public String listBooks(Model model, @RequestParam(value = "search", required = false) String search) {
+    List<Book> books;
+    if (search != null && !search.trim().isEmpty()) {
+        books = bookService.searchBooks(search.trim());
+    } else {
+        books = bookService.getAllBooks();
     }
+
+    // Total copies (not unique books)
+    long totalCopies = books.stream().mapToInt(Book::getTotalCopies).sum();
+    
+    // Available books (sum of all available copies)
+    long availableCount = books.stream().mapToInt(Book::getAvailableCopies).sum();
+    
+    // Issued books count
+    long issuedCount = issueService.getAllIssues().stream()
+        .filter(issue -> issue.getStatus() == Issue.IssueStatus.ISSUED)
+        .count();
+
+    model.addAttribute("books", books);
+    model.addAttribute("search", search);
+    model.addAttribute("totalCopies", totalCopies);  // Changed from books.size()
+    model.addAttribute("availableCount", availableCount);
+    model.addAttribute("issuedCount", issuedCount);
+
+    return "books/list";
+}
 
     @GetMapping("/add")
     public String showAddForm(Model model) {
         model.addAttribute("book", new Book());
-        return "add";
+        return "books/add";
     }
 
     @PostMapping("/add")
@@ -55,7 +72,7 @@ public class BookController {
                           Model model,
                           RedirectAttributes redirectAttrs) {
         if (result.hasErrors()) {
-            return "add";
+            return "books/add";
         }
         if (bookService.isIsbnExists(book.getIsbn())) {
             model.addAttribute("errorMessage", "ISBN already exists. Please enter a unique ISBN.");
@@ -77,7 +94,7 @@ public class BookController {
 
         List<Issue> bookIssues = issueService.getIssuesByBookId(id);
         model.addAttribute("bookIssues", bookIssues);
-        return "edit";
+        return "books/edit";
     }
 
     @PostMapping("/edit/{id}")
@@ -87,11 +104,11 @@ public class BookController {
                              Model model,
                              RedirectAttributes redirectAttrs) {
         if (result.hasErrors()) {
-            return "edit";
+            return "books/edit";
         }
         if (bookService.isIsbnExistsForOtherBook(book.getIsbn(), id)) {
             model.addAttribute("errorMessage", "ISBN already exists for another book. Please enter a unique ISBN.");
-            return "edit";
+            return "books/edit";
         }
         try {
             bookService.updateBook(id, book);

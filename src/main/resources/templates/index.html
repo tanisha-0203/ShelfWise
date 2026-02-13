@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -106,7 +106,7 @@
     <div class="row gy-4">
       <div class="col-sm-6 col-md-4 col-lg-2">
         <div class="card p-4 text-center">
-          <span class="stat-number" th:text="${totalBooks ?: '0'}">0</span>
+         <span class="stat-number" th:text="${totalCopies ?: '0'}">0</span>
           <span class="stat-label">Total Books</span>
         </div>
       </div>

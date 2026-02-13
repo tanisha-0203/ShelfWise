@@ -1,13 +1,14 @@
 package com.selfwise.service;
 
-import com.selfwise.model.Book;
-import com.selfwise.repository.BookRepository;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import com.selfwise.model.Book;
+import com.selfwise.repository.BookRepository;
 
 @Service
 @Transactional
@@ -15,6 +16,7 @@ public class BookService {
 
     @Autowired
     private BookRepository bookRepository;
+
 
     public List<Book> getAllBooks() {
         return bookRepository.findAll();
@@ -28,9 +30,19 @@ public class BookService {
         return bookRepository.findByIsbn(isbn);
     }
 
+    // public List<Book> getAvailableBooks() {
+    //     return bookRepository.findAvailableBooks();
+    // }
+
     public List<Book> getAvailableBooks() {
-        return bookRepository.findAvailableBooks();
-    }
+    // Temporary: return all books to test dropdown
+    List<Book> allBooks = bookRepository.findAll();
+    System.out.println("BookService: Returning " + allBooks.size() + " books");
+    return allBooks;
+    
+    // Original code (comment this out for now):
+    // return bookRepository.findAvailableBooks();
+}
 
     public List<Book> searchBooks(String keyword) {
         if (keyword == null || keyword.trim().isEmpty()) {
@@ -47,12 +59,20 @@ public class BookService {
         return bookRepository.findByAuthorContainingIgnoreCase(author);
     }
 
+    // public Book saveBook(Book book) {
+    //     if (book.getAvailableCopies() == null) {
+    //         book.setAvailableCopies(book.getTotalCopies());
+    //     }
+    //     return bookRepository.save(book);
+    // }
+
     public Book saveBook(Book book) {
-        if (book.getAvailableCopies() == null) {
-            book.setAvailableCopies(book.getTotalCopies());
-        }
-        return bookRepository.save(book);
+    // Fix: Check for both null AND zero values
+    if (book.getAvailableCopies() == null || book.getAvailableCopies() <= 0) {
+        book.setAvailableCopies(book.getTotalCopies());
     }
+    return bookRepository.save(book);
+}
 
     public Book updateBook(Long id, Book bookDetails) {
         Book book = bookRepository.findById(id)
@@ -76,6 +96,7 @@ public class BookService {
         }
         bookRepository.deleteById(id);
     }
+
 
     public boolean isIsbnExists(String isbn) {
         return bookRepository.existsByIsbn(isbn);

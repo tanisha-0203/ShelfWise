@@ -136,8 +136,8 @@
       <div class="row g-4">
         <div class="col-sm-6 col-md-4 col-lg-3">
           <div class="card p-4 text-center">
-            <span class="display-5 fw-bold text-dark" th:text="${books != null ? books.size() : 0}">0</span>
-            <p class="text-muted fw-semibold">Total Books</p>
+            <span class="display-5 fw-bold text-dark" th:text="${totalCopies ?: 0}">0</span>
+<p class="text-muted fw-semibold">Total Books</p>
           </div>
         </div>
         <div class="col-sm-6 col-md-4 col-lg-3">

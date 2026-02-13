@@ -1,16 +1,24 @@
 package com.selfwise.controller;
 
-import com.selfwise.model.Student;
-import com.selfwise.service.StudentService;
-import com.selfwise.service.IssueService;
-import jakarta.validation.Valid;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.util.List;
+
+import com.selfwise.model.Student;
+import com.selfwise.service.IssueService;
+import com.selfwise.service.StudentService;
+
+import jakarta.validation.Valid;
 
 @Controller
 @RequestMapping("/students")
@@ -32,14 +40,14 @@ public class StudentController {
         }
         model.addAttribute("students", students);
         model.addAttribute("search", search);
-        return "student-list";
+        return "students/list";
     }
 
     @GetMapping("/add")
     public String showAddForm(Model model) {
         model.addAttribute("student", new Student());
         model.addAttribute("departments", studentService.getAllDepartments());
-        return "student-add";
+        return "students/add";
     }
 
     @PostMapping("/add")
@@ -49,17 +57,17 @@ public class StudentController {
                              RedirectAttributes redirectAttrs) {
         if (result.hasErrors()) {
             model.addAttribute("departments", studentService.getAllDepartments());
-            return "student-add";
+            return "students/add";
         }
         if (studentService.isStudentIdExists(student.getStudentId())) {
             model.addAttribute("errorMessage", "Student ID already exists. Please enter a unique Student ID.");
             model.addAttribute("departments", studentService.getAllDepartments());
-            return "student-add";
+            return "students/add";
         }
         if (studentService.isEmailExists(student.getEmail())) {
             model.addAttribute("errorMessage", "Email already exists. Please enter a unique email.");
             model.addAttribute("departments", studentService.getAllDepartments());
-            return "student-add";
+            return "students/add";
         }
         studentService.saveStudent(student);
         redirectAttrs.addFlashAttribute("successMessage", "Student registered successfully!");
@@ -75,7 +83,7 @@ public class StudentController {
         }
         model.addAttribute("student", student);
         model.addAttribute("departments", studentService.getAllDepartments());
-        return "student-edit";
+        return "students/edit";
     }
 
     @PostMapping("/edit/{id}")
@@ -86,17 +94,17 @@ public class StudentController {
                                 RedirectAttributes redirectAttrs) {
         if (result.hasErrors()) {
             model.addAttribute("departments", studentService.getAllDepartments());
-            return "student-edit";
+            return "students/edit";
         }
         if (studentService.isStudentIdExistsForOtherStudent(student.getStudentId(), id)) {
             model.addAttribute("errorMessage", "Student ID exists for another student. Enter a unique Student ID.");
             model.addAttribute("departments", studentService.getAllDepartments());
-            return "student-edit";
+            return "students/edit";
         }
         if (studentService.isEmailExistsForOtherStudent(student.getEmail(), id)) {
             model.addAttribute("errorMessage", "Email exists for another student. Enter a unique email.");
             model.addAttribute("departments", studentService.getAllDepartments());
-            return "student-edit";
+            return "students/edit";
         }
         try {
             studentService.updateStudent(id, student);

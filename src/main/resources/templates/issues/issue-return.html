@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Return Book - SelfWise Library</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      background: #fff;
+      color: #6b7280;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .header {
+      padding: 3rem 1rem 2rem;
+      text-align: center;
+      color: #111827;
+      font-weight: 700;
+      font-size: 2.5rem;
+      letter-spacing: -0.02em;
+    }
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <header class="header">Return Book</header>
+
+    <div class="card p-4 shadow-sm rounded-3 mx-auto" style="max-width: 600px;">
+      <div class="info-card mb-4">
+        <h5 class="mb-3">Book Return Details</h5>
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Book:</strong> <span th:text="${issue.book.title}">Book Title</span></p>
+            <p><strong>Author:</strong> <span th:text="${issue.book.author}">Author Name</span></p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Student:</strong> <span th:text="${issue.student.name}">Student Name</span></p>
+            <p><strong>Student ID:</strong> <span th:text="${issue.student.studentId}">Student ID</span></p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <p><strong>Issue Date:</strong> <span th:text="${#temporals.format(issue.issueDate, 'dd MMM yyyy')}">Issue Date</span></p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Due Date:</strong> <span th:text="${#temporals.format(issue.dueDate, 'dd MMM yyyy')}">Due Date</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <strong>Confirm Book Return</strong><br>
+        Are you sure you want to mark this book as returned?
+      </div>
+
+      <form th:action="@{/issues/return/{id}(id=${issue.id})}" method="post">
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-success flex-grow-1">Confirm Return</button>
+          <a th:href="@{/issues}" class="btn btn-secondary flex-grow-1">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
